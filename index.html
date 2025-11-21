@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mining Site Analyzer - USA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="fade-in">USA Mining Site Analyzer</h1>
+            <div class="mineral-selector-container fade-in">
+                <label class="selector-label">Select Mineral:</label>
+                <div class="mineral-selector">
+                    <div class="mineral-card active" data-mineral="gold">
+                        <div class="mineral-icon gold-icon">
+                            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Gold nugget with crystalline structure -->
+                                <defs>
+                                    <radialGradient id="goldGrad" cx="50%" cy="50%">
+                                        <stop offset="0%" style="stop-color:#fff8dc;stop-opacity:1" />
+                                        <stop offset="50%" style="stop-color:#ffd700;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#b8860b;stop-opacity:1" />
+                                    </radialGradient>
+                                    <filter id="goldShine">
+                                        <feGaussianBlur stdDeviation="2"/>
+                                        <feComponentTransfer>
+                                            <feFuncA type="discrete" tableValues="0 1 1 1 1"/>
+                                        </feComponentTransfer>
+                                    </filter>
+                                </defs>
+                                <polygon points="60,20 80,45 75,75 55,85 35,75 30,45 50,20" fill="url(#goldGrad)"/>
+                                <polygon points="60,20 65,35 55,50 50,40" fill="#fff8dc" opacity="0.6"/>
+                                <circle cx="60" cy="45" r="8" fill="#fff8dc" opacity="0.5" filter="url(#goldShine)"/>
+                            </svg>
+                        </div>
+                        <span class="mineral-name">Gold</span>
+                    </div>
+                    <div class="mineral-card" data-mineral="iron">
+                        <div class="mineral-icon iron-icon">
+                            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Iron ore (hematite/magnetite) -->
+                                <defs>
+                                    <linearGradient id="ironGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#505050;stop-opacity:1" />
+                                        <stop offset="50%" style="stop-color:#888888;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#404040;stop-opacity:1" />
+                                    </linearGradient>
+                                    <linearGradient id="ironRust" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#8b4513;stop-opacity:0.4" />
+                                        <stop offset="100%" style="stop-color:#cd5c5c;stop-opacity:0.6" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M35,35 L60,25 L85,35 L90,60 L75,85 L45,85 L30,60 Z" fill="url(#ironGrad)"/>
+                                <path d="M35,35 L60,25 L65,40 L50,50 Z" fill="url(#ironRust)"/>
+                                <rect x="50" y="50" width="25" height="25" fill="#606060" opacity="0.4" transform="rotate(20 60 60)"/>
+                            </svg>
+                        </div>
+                        <span class="mineral-name">Iron</span>
+                    </div>
+                    <div class="mineral-card" data-mineral="coal">
+                        <div class="mineral-icon coal-icon">
+                            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Coal chunk with rough texture -->
+                                <defs>
+                                    <linearGradient id="coalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#1a1a1a;stop-opacity:1" />
+                                        <stop offset="50%" style="stop-color:#2d2d2d;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#0d0d0d;stop-opacity:1" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M40,30 L60,20 L80,35 L85,55 L70,80 L50,85 L30,70 L25,50 Z" fill="url(#coalGrad)"/>
+                                <path d="M40,30 L50,35 L45,45 L38,42 Z" fill="#3d3d3d"/>
+                                <path d="M65,25 L75,40 L70,50 L60,45 Z" fill="#3d3d3d"/>
+                                <path d="M50,60 L60,70 L55,75 L45,68 Z" fill="#404040"/>
+                                <ellipse cx="55" cy="50" rx="3" ry="3" fill="#4a4a4a"/>
+                            </svg>
+                        </div>
+                        <span class="mineral-name">Coal</span>
+                    </div>
+                    <div class="mineral-card" data-mineral="copper">
+                        <div class="mineral-icon copper-icon">
+                            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Copper ore with oxidation -->
+                                <defs>
+                                    <radialGradient id="copperGrad" cx="50%" cy="50%">
+                                        <stop offset="0%" style="stop-color:#ff8c42;stop-opacity:1" />
+                                        <stop offset="60%" style="stop-color:#d2691e;stop-opacity:1" />
+                                        <stop offset="100%" style="stop-color:#8b4513;stop-opacity:1" />
+                                    </radialGradient>
+                                    <radialGradient id="copperOxide" cx="50%" cy="50%">
+                                        <stop offset="0%" style="stop-color:#7cb342;stop-opacity:0.6" />
+                                        <stop offset="100%" style="stop-color:#558b2f;stop-opacity:0.8" />
+                                    </radialGradient>
+                                </defs>
+                                <circle cx="60" cy="60" r="35" fill="url(#copperGrad)"/>
+                                <path d="M45,35 Q55,30 65,35 T75,50" fill="url(#copperOxide)"/>
+                                <ellipse cx="65" cy="45" rx="12" ry="8" fill="url(#copperOxide)" opacity="0.7"/>
+                                <circle cx="70" cy="65" r="5" fill="#ff8c42" opacity="0.6"/>
+                            </svg>
+                        </div>
+                        <span class="mineral-name">Copper</span>
+                    </div>
+                </div>
+                <button id="analyze-btn" class="go-button">
+                    <span class="button-text">Analyze</span>
+                    <span class="button-icon">→</span>
+                </button>
+                <span id="loading" class="loading hidden">
+                    <span class="spinner"></span>
+                    <span class="loading-text">Analyzing...</span>
+                </span>
+            </div>
+        </header>
+
+        <main>
+            <div id="map"></div>
+
+            <div id="detail-panel" class="detail-panel hidden">
+                <button class="close-btn" id="close-panel">&times;</button>
+                <h2>Site Analysis Details</h2>
+
+                <div class="detail-section">
+                    <h3>Location Information</h3>
+                    <div id="location-info"></div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Regulatory & Governance Insights</h3>
+                    <div id="regulatory-info"></div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Infrastructure Access</h3>
+                    <div id="infrastructure-info"></div>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Geological Composition</h3>
+                    <canvas id="composition-chart"></canvas>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Nearby Mining Operations</h3>
+                    <div id="nearby-mines"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="data-sources.js"></script>
+    <script src="analysis.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
